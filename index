@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ProNet Lite</title>
+
+<style>
+body{
+  margin:0;
+  font-family:sans-serif;
+  background:#0f172a;
+  color:#fff;
+}
+
+.container{
+  max-width:700px;
+  margin:auto;
+  padding:20px;
+}
+
+h1{
+  text-align:center;
+}
+
+.create{
+  background:#1e293b;
+  padding:15px;
+  border-radius:10px;
+  margin-bottom:20px;
+}
+
+textarea{
+  width:100%;
+  padding:10px;
+  border-radius:8px;
+  border:none;
+  resize:none;
+}
+
+button{
+  margin-top:10px;
+  padding:10px 15px;
+  border:none;
+  background:#3b82f6;
+  color:#fff;
+  border-radius:8px;
+  cursor:pointer;
+}
+
+.post{
+  background:#1e293b;
+  padding:15px;
+  border-radius:10px;
+  margin-bottom:15px;
+}
+
+.actions{
+  margin-top:10px;
+}
+
+.comment{
+  background:#0f172a;
+  padding:8px;
+  border-radius:6px;
+  margin-top:5px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h1>ProNet</h1>
+
+<div class="create">
+<textarea id="postInput" placeholder="Nə düşünürsən?"></textarea>
+<button onclick="addPost()">Paylaş</button>
+</div>
+
+<div id="posts"></div>
+
+</div>
+
+<script>
+
+// LOAD
+function loadPosts(){
+  const posts = JSON.parse(localStorage.getItem("posts")) || [];
+  render(posts);
+}
+
+// ADD POST
+function addPost(){
+  const text = document.getElementById("postInput").value;
+
+  if(!text) return;
+
+  let posts = JSON.parse(localStorage.getItem("posts")) || [];
+
+  posts.unshift({
+    id: Date.now(),
+    text,
+    likes:0,
+    comments:[],
+    time:new Date().toLocaleString()
+  });
+
+  localStorage.setItem("posts", JSON.stringify(posts));
+  document.getElementById("postInput").value="";
+  loadPosts();
+}
+
+// LIKE
+function likePost(id){
+  let posts = JSON.parse(localStorage.getItem("posts"));
+
+  posts = posts.map(p=>{
+    if(p.id===id) p.likes++;
+    return p;
+  });
+
+  localStorage.setItem("posts", JSON.stringify(posts));
+  loadPosts();
+}
+
+// COMMENT
+function addComment(id){
+  const text = prompt("Comment yaz:");
+
+  if(!text) return;
+
+  let posts = JSON.parse(localStorage.getItem("posts"));
+
+  posts = posts.map(p=>{
+    if(p.id===id){
+      p.comments.push(text);
+    }
+    return p;
+  });
+
+  localStorage.setItem("posts", JSON.stringify(posts));
+  loadPosts();
+}
+
+// RENDER
+function render(posts){
+  const container = document.getElementById("posts");
+  container.innerHTML="";
+
+  posts.forEach(p=>{
+    const div = document.createElement("div");
+    div.className="post";
+
+    div.innerHTML = `
+      <p>${p.text}</p>
+      <small>${p.time}</small>
+
+      <div class="actions">
+        <button onclick="likePost(${p.id})">👍 ${p.likes}</button>
+        <button onclick="addComment(${p.id})">💬 Comment</button>
+      </div>
+
+      <div>
+        ${p.comments.map(c=>`<div class="comment">${c}</div>`).join("")}
+      </div>
+    `;
+
+    container.appendChild(div);
+  });
+}
+
+// INIT
+loadPosts();
+
+</script>
+
+</body>
+</html>
